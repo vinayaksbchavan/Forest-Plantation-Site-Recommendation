@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forest Plantation ML System</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2d5016;
+            --secondary-color: #4a7c2a;
+            --accent-color: #6b9e3e;
+            --bg-light: #f5f7f3;
+            --text-dark: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7f3 0%, #e8ede3 100%);
+            min-height: 100vh;
+            padding: 20px;
+            margin: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .container {
+            max-width: 1400px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            padding: 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 15px 15px 0 0 !important;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(45, 80, 22, 0.3);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-success:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .btn-info:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+        }
+
+        .btn-info:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-warning:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .upload-area {
+            border: 3px dashed var(--accent-color);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: var(--bg-light);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background: var(--bg-light);
+            transform: scale(1.02);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin: 5px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .plot-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            min-height: 400px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .section-anchor {
+            scroll-margin-top: 100px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.3em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+
+        #mapContainer {
+            height: 600px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+            border: 2px solid var(--accent-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        #mapContainer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .navbar-nav {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            gap: 8px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+            overflow-x: auto;
+            flex: 1;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 1200px) {
+            .navbar {
+                flex-wrap: wrap;
+            }
+            
+            .navbar-nav {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+        .navbar-nav::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .navbar-nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 2px;
+        }
+
+        .nav-item {
+            margin: 0;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            border: 2px solid transparent;
+            white-space: nowrap;
+            background: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .nav-link:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-link:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .nav-link.btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: 2px solid transparent;
+        }
+
+        .nav-link.btn-danger:hover {
+            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .status-area {
+            background: white;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <i class="fas fa-tree"></i> Forest Plantation ML System
+            </div>
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="#uploadSection" onclick="scrollToSection('uploadSection')">
+                        <i class="fas fa-upload"></i> Upload
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="navTrainBtn" onclick="trainModel(); scrollToSection('trainingStatusCard');" disabled>
+                        <i class="fas fa-brain"></i> Train
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="navAnalyzeBtn" onclick="analyzeData(); scrollToSection('analysisCard');" disabled>
+                        <i class="fas fa-chart-line"></i> Analyze
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="navMapBtn" onclick="generateMap(); scrollToSection('mapCard');" disabled>
+                        <i class="fas fa-map-marked-alt"></i> Map
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="navPerformanceBtn" onclick="checkPerformance(); scrollToSection('performanceCard');" disabled>
+                        <i class="fas fa-tachometer-alt"></i> Performance
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="navDownloadBtn" onclick="downloadResults()" disabled>
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link btn-danger" onclick="clearAll()">
+                        <i class="fas fa-trash-alt"></i> Clear
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-tree"></i> Forest Plantation ML System</h1>
+            <p>Advanced Machine Learning Platform for Forest Plantation Site Analysis</p>
+        </div>
+
+        <!-- Upload Section -->
+        <div class="card" id="uploadSection">
+            <div class="card-header">
+                <i class="fas fa-upload"></i> Upload Forest Plantation Data
+            </div>
+            <div class="card-body">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--accent-color); margin-bottom: 15px;"></i>
+                    <h4>Drag & Drop CSV File Here</h4>
+                    <p class="text-muted">or click to browse</p>
+                    <input type="file" id="fileInput" accept=".csv" style="display: none;">
+                    <button class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('fileInput').click();">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </button>
+                </div>
+                <div id="uploadStatus" class="mt-3"></div>
+                <div id="fileInfo" class="mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Status Area -->
+        <div class="status-area" id="statusArea">
+            <div id="actionStatus"></div>
+        </div>
+
+        <!-- Training Status -->
+        <div class="card section-anchor" id="trainingStatusCard" style="display: none;">
+            <div class="card-header">
+                <i class="fas fa-cog fa-spin"></i> Training Status
+            </div>
+            <div class="card-body">
+                <div id="trainingStatusContent"></div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="card section-anchor" id="statsCard" style="display: none;">
+            <div class="card-header">
+                <i class="fas fa-chart-bar"></i> Statistics
+            </div>
+            <div class="card-body">
+                <div id="statsContent" class="stats-grid"></div>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div class="card section-anchor" id="analysisCard" style="display: none;">
+            <div class="card-header">
+                <i class="fas fa-chart-pie"></i> Data Analysis Results
+            </div>
+            <div class="card-body">
+                <div id="analysisPlots"></div>
+            </div>
+        </div>
+
+        <!-- Map Section -->
+        <div class="card section-anchor" id="mapCard" style="display: none;">
+            <div class="card-header">
+                <i class="fas fa-map"></i> Site Mapping
+            </div>
+            <div class="card-body">
+                <div id="mapContainer"></div>
+            </div>
+        </div>
+
+        <!-- Performance Section -->
+        <div class="card section-anchor" id="performanceCard" style="display: none;">
+            <div class="card-header">
+                <i class="fas fa-tachometer-alt"></i> Performance Metrics
+            </div>
+            <div class="card-body">
+                <div id="performanceContent"></div>
+                <div id="performancePlots"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let uploadedFile = null;
+        let modelTrained = false;
+        let analysisDone = false;
+
+        function scrollToSection(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function updateNavButtons() {
+            // Update navbar button states based on current status
+            // This function is called after state changes
+        }
+
+        async function clearAll() {
+            if (!confirm('Are you sure you want to clear all data? This will reset the entire system.')) {
+                return;
+            }
+
+            showStatus('actionStatus', 'Clearing all data...', 'info');
+            showLoading('actionStatus', true);
+
+            try {
+                const response = await fetch('/api/clear', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Reset all variables
+                    uploadedFile = null;
+                    modelTrained = false;
+                    analysisDone = false;
+
+                    // Reset UI
+                    document.getElementById('fileInput').value = '';
+                    document.getElementById('uploadStatus').innerHTML = '';
+                    document.getElementById('fileInfo').innerHTML = '';
+                    document.getElementById('actionStatus').innerHTML = '';
+                    
+                    // Hide all result cards
+                    document.getElementById('trainingStatusCard').style.display = 'none';
+                    document.getElementById('statsCard').style.display = 'none';
+                    document.getElementById('analysisCard').style.display = 'none';
+                    document.getElementById('mapCard').style.display = 'none';
+                    document.getElementById('performanceCard').style.display = 'none';
+
+                    // Reset all navbar buttons
+                    document.getElementById('navTrainBtn').disabled = true;
+                    document.getElementById('navAnalyzeBtn').disabled = true;
+                    document.getElementById('navMapBtn').disabled = true;
+                    document.getElementById('navPerformanceBtn').disabled = true;
+                    document.getElementById('navDownloadBtn').disabled = true;
+
+                    showStatus('actionStatus', 'All data cleared successfully! You can now upload a new dataset.', 'success');
+                    
+                    // Scroll to top
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    showStatus('actionStatus', data.message || 'Failed to clear data', 'danger');
+                }
+            } catch (error) {
+                showStatus('actionStatus', 'Error: ' + error.message, 'danger');
+            } finally {
+                showLoading('actionStatus', false);
+            }
+        }
+
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const fileInfo = document.getElementById('fileInfo');
+
+        uploadArea.addEventListener('click', (e) => {
+            // Only trigger if clicking directly on the upload area, not on the button
+            if (e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                fileInput.click();
+            }
+        });
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+                // Reset the input so the same file can be selected again if needed
+                e.target.value = '';
+            }
+        });
+
+        let isUploading = false;
+
+        async function handleFileUpload(file) {
+            // Prevent multiple simultaneous uploads
+            if (isUploading) {
+                return;
+            }
+
+            if (!file.name.endsWith('.csv')) {
+                showStatus('uploadStatus', 'Please upload a CSV file', 'danger');
+                return;
+            }
+
+            isUploading = true;
+            const formData = new FormData();
+            formData.append('file', file);
+
+            showStatus('uploadStatus', 'Uploading file...', 'info');
+            showLoading('uploadStatus', true);
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    uploadedFile = file;
+                    showStatus('uploadStatus', data.message, 'success');
+                    displayFileInfo(data.data_info);
+                    document.getElementById('navTrainBtn').disabled = false;
+                } else {
+                    showStatus('uploadStatus', data.message || 'Upload failed', 'danger');
+                }
+            } catch (error) {
+                showStatus('uploadStatus', 'Error: ' + error.message, 'danger');
+            } finally {
+                showLoading('uploadStatus', false);
+                isUploading = false;
+            }
+        }
+
+        function displayFileInfo(info) {
+            fileInfo.innerHTML = `
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle"></i> File Information</h5>
+                    <p><strong>Filename:</strong> ${info.filename}</p>
+                    <p><strong>Rows:</strong> ${info.rows.toLocaleString()}</p>
+                    <p><strong>Columns:</strong> ${info.column_count}</p>
+                </div>
+            `;
+        }
+
+        async function trainModel() {
+            showStatus('actionStatus', 'Training model... This may take a few moments.', 'info');
+            showLoading('actionStatus', true);
+            document.getElementById('navTrainBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/train', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    modelTrained = true;
+                    showStatus('actionStatus', 'Model trained successfully!', 'success');
+                    document.getElementById('navAnalyzeBtn').disabled = false;
+                    document.getElementById('navPerformanceBtn').disabled = false;
+                    displayTrainingMetrics(data.metrics);
+                } else {
+                    showStatus('actionStatus', data.message || 'Training failed', 'danger');
+                    document.getElementById('navTrainBtn').disabled = false;
+                }
+            } catch (error) {
+                showStatus('actionStatus', 'Error: ' + error.message, 'danger');
+                document.getElementById('navTrainBtn').disabled = false;
+            } finally {
+                showLoading('actionStatus', false);
+            }
+        }
+
+        function displayTrainingMetrics(metrics) {
+            const card = document.getElementById('trainingStatusCard');
+            card.style.display = 'block';
+            document.getElementById('trainingStatusContent').innerHTML = `
+                <div class="alert alert-success">
+                    <h5><i class="fas fa-check-circle"></i> Training Completed</h5>
+                    <p><strong>Precision:</strong> ${(metrics.precision * 100).toFixed(2)}%</p>
+                    <p><strong>Recall:</strong> ${(metrics.recall * 100).toFixed(2)}%</p>
+                    <p><strong>Accuracy:</strong> ${(metrics.test_accuracy * 100).toFixed(2)}%</p>
+                </div>
+            `;
+            // Auto-scroll to training status
+            setTimeout(() => {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        async function analyzeData() {
+            showStatus('actionStatus', 'Analyzing data and generating visualizations...', 'info');
+            showLoading('actionStatus', true);
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    analysisDone = true;
+                    showStatus('actionStatus', 'Analysis completed successfully!', 'success');
+                    displayStatistics(data.statistics);
+                    displayAnalysisPlots(data.plots);
+                    document.getElementById('navMapBtn').disabled = false;
+                    document.getElementById('navDownloadBtn').disabled = false;
+                } else {
+                    showStatus('actionStatus', data.message || 'Analysis failed', 'danger');
+                }
+            } catch (error) {
+                showStatus('actionStatus', 'Error: ' + error.message, 'danger');
+            } finally {
+                showLoading('actionStatus', false);
+            }
+        }
+
+        function displayStatistics(stats) {
+            const card = document.getElementById('statsCard');
+            card.style.display = 'block';
+            const content = document.getElementById('statsContent');
+            
+            content.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${stats.total_sites.toLocaleString()}</div>
+                    <div class="stat-label">Total Sites</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.avg_final_score.toFixed(2)}</div>
+                    <div class="stat-label">Avg Final Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${stats.high_suitable_count.toLocaleString()}</div>
+                    <div class="stat-label">High Suitable Sites</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${Object.keys(stats.suitability_distribution).length}</div>
+                    <div class="stat-label">Suitability Categories</div>
+                </div>
+            `;
+            // Auto-scroll to statistics
+            setTimeout(() => {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function displayAnalysisPlots(plots) {
+            const card = document.getElementById('analysisCard');
+            card.style.display = 'block';
+            const container = document.getElementById('analysisPlots');
+            container.innerHTML = '';
+
+            for (const [plotName, plotJson] of Object.entries(plots)) {
+                const plotDiv = document.createElement('div');
+                plotDiv.className = 'plot-container';
+                plotDiv.id = `plot-${plotName}`;
+                container.appendChild(plotDiv);
+                
+                const plotData = JSON.parse(plotJson);
+                Plotly.newPlot(`plot-${plotName}`, plotData.data, plotData.layout, {responsive: true});
+            }
+            // Auto-scroll to analysis results
+            setTimeout(() => {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        async function generateMap() {
+            showStatus('actionStatus', 'Generating interactive map...', 'info');
+            showLoading('actionStatus', true);
+
+            try {
+                const response = await fetch('/api/map', {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('actionStatus', 'Map generated successfully!', 'success');
+                    const card = document.getElementById('mapCard');
+                    card.style.display = 'block';
+                    // Use iframe to properly load the Folium map
+                    document.getElementById('mapContainer').innerHTML = `<iframe src="${data.map_path}" style="width: 100%; height: 100%; border: none;"></iframe>`;
+                    // Auto-scroll to map
+                    setTimeout(() => {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+                } else {
+                    showStatus('actionStatus', data.message || 'Map generation failed', 'danger');
+                }
+            } catch (error) {
+                showStatus('actionStatus', 'Error: ' + error.message, 'danger');
+            } finally {
+                showLoading('actionStatus', false);
+            }
+        }
+
+        async function checkPerformance() {
+            showStatus('actionStatus', 'Checking performance metrics...', 'info');
+            showLoading('actionStatus', true);
+
+            try {
+                const response = await fetch('/api/performance', {
+                    method: 'GET'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('actionStatus', 'Performance check completed!', 'success');
+                    displayPerformance(data);
+                } else {
+                    showStatus('actionStatus', data.message || 'Performance check failed', 'danger');
+                }
+            } catch (error) {
+                showStatus('actionStatus', 'Error: ' + error.message, 'danger');
+            } finally {
+                showLoading('actionStatus', false);
+            }
+        }
+
+        function displayPerformance(data) {
+            const card = document.getElementById('performanceCard');
+            card.style.display = 'block';
+            
+            const content = document.getElementById('performanceContent');
+            content.innerHTML = `
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-chart-line"></i> Performance Benchmarks</h5>
+                    <pre style="white-space: pre-wrap; font-family: inherit;">${data.report}</pre>
+                </div>
+            `;
+
+            const plotsContainer = document.getElementById('performancePlots');
+            plotsContainer.innerHTML = '';
+
+            for (const [plotName, plotJson] of Object.entries(data.plots)) {
+                const plotDiv = document.createElement('div');
+                plotDiv.className = 'plot-container';
+                plotDiv.id = `perf-plot-${plotName}`;
+                plotsContainer.appendChild(plotDiv);
+                
+                const plotData = JSON.parse(plotJson);
+                Plotly.newPlot(`perf-plot-${plotName}`, plotData.data, plotData.layout, {responsive: true});
+            }
+            // Auto-scroll to performance section
+            setTimeout(() => {
+                card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 300);
+        }
+
+        async function downloadResults() {
+            showStatus('actionStatus', 'Generating PDF report with charts and performance metrics...', 'info');
+            showLoading('actionStatus', true);
+            
+            try {
+                const response = await fetch('/api/download-results');
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'plantation_analysis_report.pdf';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                showStatus('actionStatus', 'PDF report downloaded successfully!', 'success');
+            } catch (error) {
+                showStatus('actionStatus', 'Error downloading: ' + error.message, 'danger');
+            } finally {
+                showLoading('actionStatus', false);
+            }
+        }
+
+        function showStatus(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        }
+
+        function showLoading(elementId, show) {
+            const element = document.getElementById(elementId);
+            if (show) {
+                element.innerHTML += '<div class="loading active"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div></div>';
+            }
+        }
+    </script>
+</body>
+</html>
